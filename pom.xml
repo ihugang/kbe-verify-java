@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.kingboxer.verify</groupId>
   <artifactId>kbe-verify-sdk</artifactId>
-  <version>0.4.0</version>
+  <version>0.4.1</version>
   <name>KingBoxer Verify Java SDK</name>
   <description>Server-side Java client for managed phone verification and delivery of application-generated codes.</description>
   <url>https://github.com/ihugang/kbe-verify-java</url>

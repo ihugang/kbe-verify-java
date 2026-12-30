@@ -85,6 +85,23 @@ public final class VerifyClient implements VerifyApi {
         return progress(call("/v1/verifications", m, key, 202), null);
     }
 
+    /** The application owns code expiry. Verify limits queued delivery using its configured TTL. */
+    public Delivery deliver(DeliveryBinding b, String locale, Channel channel, boolean optIn, String code,
+                            String key) throws VerifyException {
+        if (code == null || !code.matches("[0-9]{6}")) {
+            throw new IllegalArgumentException("expected a six-digit code");
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("tenant_id", b.tenantId());
+        m.put("session_id", b.sessionId());
+        m.put("phone", b.phone());
+        m.put("locale", locale);
+        m.put("channel", channel.wire());
+        m.put("whatsapp_opt_in", optIn);
+        m.put("code", code);
+        return receipt(call("/v1/deliveries", m, key, 202), null);
+    }
+
     /** The caller generates and verifies the code. Reuse the original expiry and key on retry. */
     public Delivery deliver(Binding b, String locale, Channel channel, boolean optIn, String code,
                             java.time.Instant expiresAt, String key) throws VerifyException {
@@ -98,10 +115,18 @@ public final class VerifyClient implements VerifyApi {
     }
 
     public Delivery deliveryStatus(Binding b, String id) throws VerifyException {
+        return deliveryStatus(bound(b), id);
+    }
+
+    public Delivery deliveryStatus(DeliveryBinding b, String id) throws VerifyException {
+        return deliveryStatus(Map.of("tenant_id", b.tenantId(), "session_id", b.sessionId()), id);
+    }
+
+    private Delivery deliveryStatus(Map<String, Object> fields, String id) throws VerifyException {
         if (id == null || !id.matches("dl_[0-9a-f]{32}")) {
             throw new IllegalArgumentException("invalid delivery id");
         }
-        return receipt(call("/v1/deliveries/" + id + "/status", bound(b), newKey(), 200), id);
+        return receipt(call("/v1/deliveries/" + id + "/status", fields, newKey(), 200), id);
     }
 
     private static Delivery receipt(Answer a, String id) throws VerifyException {

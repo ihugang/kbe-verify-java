@@ -90,6 +90,25 @@ class VerifyClientTest {
     }
 
     @Test
+    void deliveryWithoutPurposeOrExpiry() throws Exception {
+        String id = "dl_" + "1".repeat(32);
+        String receipt = "{\"delivery_id\":\"" + id + "\",\"delivery\":\"queued\",\"channel\":\"sms\"}";
+        answer(202, receipt);
+        answer(200, receipt);
+        VerifyClient c = client(Duration.ofSeconds(3));
+        DeliveryBinding b = new DeliveryBinding(B.tenantId(), B.sessionId(), B.phone());
+        assertEquals(id, c.deliver(b, "sw", Channel.SMS, false, "012345", VerifyClient.newKey()).deliveryId());
+        assertEquals(id, c.deliveryStatus(b, id).deliveryId());
+        for (Seen r : seen) {
+            JsonNode body = new ObjectMapper().readTree(r.body());
+            assertFalse(body.has("purpose"));
+            assertFalse(body.has("expires_at"));
+            assertEquals(b.sessionId(), body.get("session_id").asText());
+        }
+        assertFalse(b.toString().contains(B.phone()));
+    }
+
+    @Test
     void fixedVector() {
         String[] l = vector.get("canonical").asText().split("\n", -1);
         assertEquals(9, l.length);
