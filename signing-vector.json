@@ -1,0 +1,7 @@
+{
+  "test_only": true,
+  "secret_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "body": "{\"tenant_id\":\"TZ01\",\"session_id\":\"bcd701c8e00e41f5a87e21c07cab223a\",\"phone\":\"+255712345678\",\"purpose\":\"login\",\"locale\":\"sw\",\"channel\":\"whatsapp\",\"whatsapp_opt_in\":true}",
+  "canonical": "POST\n/v1/verifications\n\nkbe_charging\nkey_001\n1798502400\n8e1d734b8c21471ba686191903bb253a\nbcd701c8-e00e-41f5-a87e-21c07cab223a\n5b7b9c546430b8504187c04dbd58690f0a5bad08d5f98db1622e9a086a59c778",
+  "signature": "49QLUw6/b0ACSPUKEy1TQKd412eQjIy/h5rqwYrr4nI="
+}
